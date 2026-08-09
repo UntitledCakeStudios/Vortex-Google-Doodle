@@ -128,7 +128,6 @@
             opacity: 1;
         }
 
-        /* Highly optimized sticker with lightweight shadow to guarantee zero lag */
         .sticker {
             position: absolute;
             width: 110px;
@@ -162,7 +161,6 @@
         const canvasArea = document.getElementById('canvas-area');
         const headerContainer = document.getElementById('header-container');
 
-        // All stickers combined
         const stickers = [
             'https://i.ibb.co/603r8229/5238-remove-bg-io.png',
             'https://i.ibb.co/LhXFZ6W3/5223-remove-bg-io.png',
@@ -170,8 +168,8 @@
             'https://i.ibb.co/ntxrCy9/5242-remove-bg-io.png'
         ];
 
-        // Stricter limit set to 15 to completely eliminate DOM lag and memory overhead
-        const MAX_STICKERS = 15;
+        // Extremely strict limit of 10 items max to ensure zero lag on GitHub Pages!
+        const MAX_STICKERS = 10;
 
         function activateVortex(e) {
             if (e) e.preventDefault();
@@ -195,7 +193,7 @@
         });
 
         function createSticker(x, y) {
-            // Stricter FIFO limit removal
+            // Strict FIFO loop to enforce the limit immediately
             while (canvasArea.children.length >= MAX_STICKERS) {
                 canvasArea.removeChild(canvasArea.firstElementChild);
             }
@@ -231,4 +229,5 @@
         stopBtn.addEventListener('touchstart', stopVortex, {passive: false});
     </script>
 </body>
-</html>
+    </html>
+    
