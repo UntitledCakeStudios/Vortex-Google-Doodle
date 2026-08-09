@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vortex Doodle</title>
-    <!-- Font Awesome for super bold icons -->
+    <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -35,6 +35,13 @@
             left: 0;
             z-index: 20;
             background: #ffffff;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .doodle-header.fade-out {
+            opacity: 0;
+            transform: scale(1.05);
+            pointer-events: none;
         }
 
         #vortex-btn {
@@ -47,9 +54,19 @@
             border-radius: 50%;
             cursor: pointer;
             z-index: 30;
-            box-shadow: 0 6px 20px rgba(126, 34, 206, 0.3);
-            transition: transform 0.1s ease;
+            box-shadow: 0 8px 25px rgba(126, 34, 206, 0.35);
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s;
+            animation: pulseBtn 2s infinite ease-in-out;
             will-change: transform;
+        }
+
+        @keyframes pulseBtn {
+            0%, 100% { transform: scale(1); box-shadow: 0 8px 25px rgba(126, 34, 206, 0.35); }
+            50% { transform: scale(1.06); box-shadow: 0 12px 30px rgba(126, 34, 206, 0.5); }
+        }
+
+        #vortex-btn:hover {
+            transform: scale(1.1);
         }
 
         #vortex-btn:active {
@@ -69,9 +86,26 @@
             border-radius: 50%;
             cursor: pointer;
             display: none;
+            opacity: 0;
             z-index: 1000;
-            box-shadow: 0 4px 12px rgba(126, 34, 206, 0.3);
+            box-shadow: 0 4px 15px rgba(126, 34, 206, 0.3);
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
             will-change: transform;
+        }
+
+        #stop-btn.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+        }
+
+        #stop-btn:hover {
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        #stop-btn:active {
+            transform: scale(0.92);
         }
 
         #canvas-area {
@@ -85,28 +119,30 @@
             z-index: 10;
             background: #ffffff;
             touch-action: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
         }
 
-        /* Using a lightweight single-layer drop-shadow to keep it smooth and lag-free */
+        #canvas-area.show {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Hardware-accelerated sticker with light shadow for zero lag */
         .sticker {
             position: absolute;
-            width: 120px;
+            width: 110px;
             height: auto;
             pointer-events: none;
-            transform: translate(-50%, -50%) rotate(var(--rot));
-            filter: drop-shadow(2px 2px 0px #000000);
-            animation: popIn 0.15s ease-out forwards;
-            will-change: transform, opacity;
+            transform: translate(-50%, -50%) scale(0) rotate(var(--rot));
+            filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.8));
+            animation: popInSmooth 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            will-change: transform;
         }
 
-        @keyframes popIn {
-            0% {
-                transform: translate(-50%, -50%) scale(0) rotate(var(--rot));
-                opacity: 0;
-            }
-            100% {
+        @keyframes popInSmooth {
+            to {
                 transform: translate(-50%, -50%) scale(1) rotate(var(--rot));
-                opacity: 1;
             }
         }
     </style>
@@ -134,26 +170,36 @@
             'https://i.ibb.co/ntxrCy9/5242-remove-bg-io.png'
         ];
 
+        // Max limit configuration to completely eliminate performance lag
+        const MAX_STICKERS = 30;
+
         function activateVortex(e) {
             if (e) e.preventDefault();
-            headerContainer.style.display = 'none';
-            stopBtn.style.display = 'flex';
-            stopBtn.style.alignItems = 'center';
-            stopBtn.style.justifyContent = 'center';
-            canvasArea.style.display = 'block';
+            
+            headerContainer.classList.add('fade-out');
+            setTimeout(() => {
+                headerContainer.style.display = 'none';
+                canvasArea.classList.add('show');
+                stopBtn.classList.add('show');
+            }, 300);
         }
 
         vortexBtn.addEventListener('click', activateVortex);
         vortexBtn.addEventListener('touchstart', activateVortex, {passive: false});
 
         canvasArea.addEventListener('pointerdown', (e) => {
-            if (canvasArea.style.display !== 'block') return;
+            if (!canvasArea.classList.contains('show')) return;
             if (e.isPrimary === false && e.pointerType === 'touch') return;
             
             createSticker(e.clientX, e.clientY);
         });
 
         function createSticker(x, y) {
+            // Enforce hard cap limit by removing the oldest sticker if limit is reached
+            if (canvasArea.children.length >= MAX_STICKERS) {
+                canvasArea.removeChild(canvasArea.firstElementChild);
+            }
+
             const sticker = document.createElement('img');
             const randomSrc = stickers[Math.floor(Math.random() * stickers.length)];
             sticker.src = randomSrc;
@@ -170,15 +216,19 @@
 
         function stopVortex(e) {
             if (e) e.preventDefault();
-            canvasArea.innerHTML = '';
-            canvasArea.style.display = 'none';
-            stopBtn.style.display = 'none';
+
+            canvasArea.classList.remove('show');
+            stopBtn.classList.remove('show');
             headerContainer.style.display = 'flex';
+            headerContainer.classList.remove('fade-out');
+
+            setTimeout(() => {
+                canvasArea.innerHTML = '';
+            }, 300);
         }
 
         stopBtn.addEventListener('click', stopVortex);
         stopBtn.addEventListener('touchstart', stopVortex, {passive: false});
     </script>
 </body>
-  </html>
-    
+</html>
