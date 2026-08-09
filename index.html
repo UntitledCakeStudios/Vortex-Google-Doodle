@@ -35,12 +35,12 @@
             left: 0;
             z-index: 20;
             background: #ffffff;
-            transition: opacity 0.4s ease, transform 0.4s ease;
+            transition: opacity 0.3s ease, transform 0.3s ease;
         }
 
         .doodle-header.fade-out {
             opacity: 0;
-            transform: scale(1.05);
+            transform: scale(1.03);
             pointer-events: none;
         }
 
@@ -120,7 +120,7 @@
             background: #ffffff;
             touch-action: none;
             opacity: 0;
-            transition: opacity 0.4s ease;
+            transition: opacity 0.3s ease;
         }
 
         #canvas-area.show {
@@ -128,7 +128,7 @@
             opacity: 1;
         }
 
-        /* Hardware-accelerated sticker with light shadow for zero lag */
+        /* Highly optimized sticker with lightweight shadow to guarantee zero lag */
         .sticker {
             position: absolute;
             width: 110px;
@@ -136,7 +136,7 @@
             pointer-events: none;
             transform: translate(-50%, -50%) scale(0) rotate(var(--rot));
             filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.8));
-            animation: popInSmooth 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            animation: popInSmooth 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
             will-change: transform;
         }
 
@@ -170,8 +170,8 @@
             'https://i.ibb.co/ntxrCy9/5242-remove-bg-io.png'
         ];
 
-        // Max limit configuration to completely eliminate performance lag
-        const MAX_STICKERS = 30;
+        // Stricter limit set to 15 to completely eliminate DOM lag and memory overhead
+        const MAX_STICKERS = 15;
 
         function activateVortex(e) {
             if (e) e.preventDefault();
@@ -195,8 +195,8 @@
         });
 
         function createSticker(x, y) {
-            // Enforce hard cap limit by removing the oldest sticker if limit is reached
-            if (canvasArea.children.length >= MAX_STICKERS) {
+            // Stricter FIFO limit removal
+            while (canvasArea.children.length >= MAX_STICKERS) {
                 canvasArea.removeChild(canvasArea.firstElementChild);
             }
 
